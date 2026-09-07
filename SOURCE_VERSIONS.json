@@ -1,0 +1,40 @@
+{
+  "components": {
+    "rtl": {
+      "repository": "https://github.com/DASICS-ICT/dbchecker",
+      "source_branch": "mpsoc-nc",
+      "base_commit": "12e54d5eabc4ec0c4967eb19303b31b648301c69",
+      "included_worktree_changes": [
+        "playground/src/DBCheckerBundle.scala",
+        "playground/src/DBCheckerCtrl.scala",
+        "sim_env/dbchecker_sim_tb.sv"
+      ],
+      "excluded_source_paths": [
+        ".github/workflows/push.yml"
+      ],
+      "snapshot_files": 23,
+      "release_edits": [
+        ".gitignore",
+        "sim_env/dbchecker_test.tcl"
+      ]
+    },
+    "dpdk": {
+      "repository": "https://github.com/DASICS-ICT/dpdk",
+      "source_branch": "dbchecker-dev",
+      "base_commit": "0a10b15dc1192cad28dbbeae74869f23a308a93e",
+      "included_worktree_changes": [
+        "lib/dbchecker/rte_dbchecker.c",
+        "lib/dbchecker/rte_dbchecker.h"
+      ],
+      "excluded_source_paths": [
+        ".github/workflows/build.yml",
+        "examples/dasics/Makefile",
+        "examples/dasics/main.c",
+        "examples/dasics/meson.build"
+      ],
+      "snapshot_files": 6880,
+      "upstream_tag": "v25.07",
+      "upstream_commit": "b222395561638f89562e4ef42e1eabf2d6db43dd"
+    }
+  }
+}
