@@ -1,0 +1,186 @@
+{
+  "native-20ns-64B": {
+    "Gbps": 0.847
+  },
+  "native-20ns-128B": {
+    "Gbps": 1.359
+  },
+  "native-20ns-256B": {
+    "Gbps": 2.383
+  },
+  "native-20ns-512B": {
+    "Gbps": 4.431
+  },
+  "native-20ns-1024B": {
+    "Gbps": 8.525
+  },
+  "native-20ns-1460B": {
+    "Gbps": 9.841
+  },
+  "dmaauth-20ns-64B": {
+    "Gbps": 0.378
+  },
+  "dmaauth-20ns-128B": {
+    "Gbps": 0.607
+  },
+  "dmaauth-20ns-256B": {
+    "Gbps": 1.061
+  },
+  "dmaauth-20ns-512B": {
+    "Gbps": 1.973
+  },
+  "dmaauth-20ns-1024B": {
+    "Gbps": 3.753
+  },
+  "dmaauth-20ns-1460B": {
+    "Gbps": 5.291
+  },
+  "skio-nc-20ns-64B": {
+    "Gbps": 0.582
+  },
+  "skio-nc-20ns-128B": {
+    "Gbps": 0.936
+  },
+  "skio-nc-20ns-256B": {
+    "Gbps": 1.63
+  },
+  "skio-nc-20ns-512B": {
+    "Gbps": 3.008
+  },
+  "skio-nc-20ns-1024B": {
+    "Gbps": 5.707
+  },
+  "skio-nc-20ns-1460B": {
+    "Gbps": 7.83
+  },
+  "skio-20ns-64B": {
+    "Gbps": 0.548
+  },
+  "skio-20ns-128B": {
+    "Gbps": 0.877
+  },
+  "skio-20ns-256B": {
+    "Gbps": 1.528
+  },
+  "skio-20ns-512B": {
+    "Gbps": 2.812
+  },
+  "skio-20ns-1024B": {
+    "Gbps": 5.364
+  },
+  "skio-20ns-1460B": {
+    "Gbps": 7.498
+  },
+  "native-96ns-64B": {
+    "Gbps": 0.847
+  },
+  "native-96ns-128B": {
+    "Gbps": 1.359
+  },
+  "native-96ns-256B": {
+    "Gbps": 2.383
+  },
+  "native-96ns-512B": {
+    "Gbps": 4.431
+  },
+  "native-96ns-1024B": {
+    "Gbps": 8.527
+  },
+  "native-96ns-1460B": {
+    "Gbps": 9.842
+  },
+  "dmaauth-96ns-64B": {
+    "Gbps": 0.267
+  },
+  "dmaauth-96ns-128B": {
+    "Gbps": 0.428
+  },
+  "dmaauth-96ns-256B": {
+    "Gbps": 0.751
+  },
+  "dmaauth-96ns-512B": {
+    "Gbps": 1.396
+  },
+  "dmaauth-96ns-1024B": {
+    "Gbps": 2.677
+  },
+  "dmaauth-96ns-1460B": {
+    "Gbps": 3.775
+  },
+  "skio-nc-96ns-64B": {
+    "Gbps": 0.583
+  },
+  "skio-nc-96ns-128B": {
+    "Gbps": 0.936
+  },
+  "skio-nc-96ns-256B": {
+    "Gbps": 1.626
+  },
+  "skio-nc-96ns-512B": {
+    "Gbps": 3.006
+  },
+  "skio-nc-96ns-1024B": {
+    "Gbps": 5.705
+  },
+  "skio-nc-96ns-1460B": {
+    "Gbps": 7.82
+  },
+  "skio-96ns-64B": {
+    "Gbps": 0.515
+  },
+  "skio-96ns-128B": {
+    "Gbps": 0.827
+  },
+  "skio-96ns-256B": {
+    "Gbps": 1.445
+  },
+  "skio-96ns-512B": {
+    "Gbps": 2.667
+  },
+  "skio-96ns-1024B": {
+    "Gbps": 5.084
+  },
+  "skio-96ns-1460B": {
+    "Gbps": 7.096
+  },
+  "native-qd1024": {
+    "Gbps": 0.85,
+    "L2D_hit_pct": 89.95,
+    "IPC": 0.71
+  },
+  "native-qd2048": {
+    "Gbps": 0.84,
+    "L2D_hit_pct": 83.9,
+    "IPC": 0.56
+  },
+  "native-qd4096": {
+    "Gbps": 0.84,
+    "L2D_hit_pct": 79.22,
+    "IPC": 0.48
+  },
+  "native-qd8192": {
+    "Gbps": 0.76,
+    "L2D_hit_pct": 76.28,
+    "IPC": 0.44
+  },
+  "skio-nc-qd1024": {
+    "Gbps": 0.59,
+    "L2D_hit_pct": 80.7,
+    "IPC": 0.52
+  },
+  "skio-nc-qd2048": {
+    "Gbps": 0.45,
+    "L2D_hit_pct": 67.78,
+    "IPC": 0.4
+  },
+  "skio-nc-qd4096": {
+    "Gbps": 0.4,
+    "L2D_hit_pct": 61.95,
+    "IPC": 0.36
+  },
+  "skio-nc-qd8192": {
+    "Gbps": 0.39,
+    "L2D_hit_pct": 60.78,
+    "IPC": 0.35
+  }
+}
