@@ -1,0 +1,47 @@
+{
+  "simpleperf-complete": {
+    "hardware": "skio",
+    "board": {"dpdk": "profiling/simpleperf-complete"},
+    "peer": {"dpdk": "archive/peer-native", "application": "profiling/simpleperf-peer"}
+  },
+  "simpleperf-rx-stream": {
+    "hardware": "skio",
+    "board": {"dpdk": "profiling/simpleperf-rx-stream"},
+    "peer": {"dpdk": "archive/peer-native", "application": "profiling/simpleperf-peer"}
+  },
+  "simpleperf-one-entry": {
+    "hardware": "skio",
+    "board": {"dpdk": "profiling/simpleperf-one-entry"},
+    "peer": {"dpdk": "archive/peer-native", "application": "profiling/simpleperf-peer"}
+  },
+  "dperf-breakdown": {
+    "hardware": "skio",
+    "board": {"dpdk": "profiling/dperf-base", "dperf": "profiling/dperf-breakdown"},
+    "peer": {"dperf": "archive/udp", "dpdk": "archive/dperf-peer"}
+  },
+  "dperf-cache-core": {
+    "hardware": "skio",
+    "board": {"dpdk": "profiling/dperf-base", "dperf": "profiling/dperf-cache-core"},
+    "peer": {"dperf": "archive/udp", "dpdk": "archive/dperf-peer"}
+  },
+  "udp-native": {
+    "hardware": "archive/refill-64b",
+    "board": {"dpdk": "baseline/native", "dperf": "archive/udp"},
+    "peer": {"dperf": "archive/udp", "dpdk": "archive/dperf-peer"}
+  },
+  "udp-skio-c": {
+    "hardware": "archive/refill-64b",
+    "board": {"dpdk": "archive/skio-c", "dperf": "archive/udp"},
+    "peer": {"dperf": "archive/udp", "dpdk": "archive/dperf-peer"}
+  },
+  "udp-skio-nc": {
+    "hardware": "archive/refill-64b",
+    "board": {"dpdk": "archive/skio-nc", "dperf": "archive/udp"},
+    "peer": {"dperf": "archive/udp", "dpdk": "archive/dperf-peer"}
+  },
+  "udp-idmauth": {
+    "hardware": "baseline/idmauth",
+    "board": {"dpdk": "baseline/idmauth", "dperf": "archive/udp"},
+    "peer": {"dperf": "archive/udp", "dpdk": "archive/dperf-peer"}
+  }
+}

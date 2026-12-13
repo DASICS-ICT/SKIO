@@ -1,0 +1,39 @@
+{
+  "mpsoc": {
+    "archive/refill-64b": "b7b9a010743eacf12743123329a56f316ba687c6",
+    "baseline/idmauth": "e2cee859414735565bc247e0d995f0697f782ee6",
+    "skio": "fd3aabd51fb9d6eed302ad42ef0acf92a54d57e4"
+  },
+  "rtl": {
+    "archive/buffered": "9ef1810c3872dbf49705e7bf992074a06f17595e",
+    "archive/refill-64b": "7e6b0e92a91129ca3d113393c4ed1e2d85f527bd",
+    "baseline/idmauth": "e115918894a30b562ec05cfe759ab1ed5bb9da71",
+    "skio": "6322952148d857af3f6bc484c32c0969a968ee94"
+  },
+  "dpdk": {
+    "archive/dperf-peer": "10c09b1133bcb4581403e62dc882a5b6892f052d",
+    "archive/peer-native": "fa412cb2bdb5c1bff7ebff98a701fd96cf82ae16",
+    "archive/skio-c": "b374e6826bdf6c40dc83b8a16cf1ffc0f9ce0b66",
+    "archive/skio-nc": "6d1d411229127cc4b8b2fcad18c9a6e674b42b54",
+    "baseline/idmauth": "38a9e3b2882cf79bef65376f40e1ddc227c86392",
+    "baseline/native": "7f92f70a5cc06c401069297b17628844e3714ee9",
+    "profiling/dperf-base": "3f5b5f829c87f5f977901b6af1845aee81a141f3",
+    "profiling/simpleperf-complete": "e095c673f154159f9be1997ba7baafe6f4dd4b77",
+    "profiling/simpleperf-one-entry": "2b79f903b0b4e610aec43cfc84c311cd9eabe44e",
+    "profiling/simpleperf-peer": "75fcf52863b414e5bb2f956d51333fb2303f763a",
+    "profiling/simpleperf-rx-stream": "2d1a65cb4588ec747454f75c0491310b9b1dd789",
+    "skio": "46066019a2216237e475f49b7de30b8958a1bb69"
+  },
+  "dperf": {
+    "archive/udp": "e9e7450c44b54d642d61e90b0584455cd62eea29",
+    "profiling/dperf-breakdown": "4b39063fc81912723e8979ddc772e8e0d44d9f22",
+    "profiling/dperf-cache-core": "56c859e4da89d2dba77cbb4de72e4e2a9683665a",
+    "skio": "9ca0fdcfcb8087f734f6cf3f76be17583c527a34"
+  },
+  "spdk": {
+    "skio": "782497697bccd73ee41146c66f2f61fe5666afe5"
+  },
+  "fio": {
+    "master": "adeceb86edb28070cbae79dd38b5ec7354271063"
+  }
+}
