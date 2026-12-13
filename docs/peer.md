@@ -31,7 +31,7 @@ cd "$work/SKIO"
 
 ## 编译条件
 
-- `configs/sources.json` 中 `archive/dperf-peer` 固定到核对过的 `85cbcc4b42`。流量机实测库由这版 DPDK 生成。构建保留调试路径和源码相对布局，使用暂存安装目录。应用编译时依照历史调试信息，按 L1 数据缓存容量为各源文件选择 CPU。
+- `configs/sources.json` 中 `archive/dperf-peer-measured` 固定到核对过的 `85cbcc4b42`。流量机实测库由这版 DPDK 生成。构建保留调试路径和源码相对布局，使用暂存安装目录。应用编译时依照历史调试信息，按 L1 数据缓存容量为各源文件选择 CPU。
 - simpleperf 使用 `archive/peer-native` 构建静态库，应用来自 `profiling/simpleperf-peer`。使用 L1 数据缓存 48 KiB 的核心。
 - 工具包与 `configs/peer-tools.sha256` 核对后只在新构建目录内解包，不改系统软件。原机使用 `/data/$USER` 作为历史路径前缀，必要时用 `SKIO_PEER_ROOT` 指定。它用于复现 ELF 中的路径，运行时不需要原源码目录。
 - 在没有工具包的普通开发检出中，`peer` 沿用宿主编译器，可能生成不同 ELF。使用 `--verify` 时，如与历史指纹有差异会直接失败。

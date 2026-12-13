@@ -52,7 +52,7 @@
     },
     "peer": {
       "dperf": "archive/udp",
-      "dpdk": "archive/dperf-peer"
+      "dpdk": "archive/dperf-peer-measured"
     },
     "build": {
       "kind": "diagnostic",
@@ -70,7 +70,7 @@
     },
     "peer": {
       "dperf": "archive/udp",
-      "dpdk": "archive/dperf-peer"
+      "dpdk": "archive/dperf-peer-measured"
     },
     "build": {
       "kind": "diagnostic",
@@ -88,7 +88,7 @@
     },
     "peer": {
       "dperf": "archive/udp",
-      "dpdk": "archive/dperf-peer"
+      "dpdk": "archive/dperf-peer-measured"
     },
     "build": {
       "kind": "udp",
@@ -107,7 +107,7 @@
     },
     "peer": {
       "dperf": "archive/udp",
-      "dpdk": "archive/dperf-peer"
+      "dpdk": "archive/dperf-peer-measured"
     },
     "build": {
       "kind": "udp",
@@ -126,7 +126,7 @@
     },
     "peer": {
       "dperf": "archive/udp",
-      "dpdk": "archive/dperf-peer"
+      "dpdk": "archive/dperf-peer-measured"
     },
     "build": {
       "kind": "udp",
@@ -145,7 +145,7 @@
     },
     "peer": {
       "dperf": "archive/udp",
-      "dpdk": "archive/dperf-peer"
+      "dpdk": "archive/dperf-peer-measured"
     },
     "build": {
       "kind": "udp",
@@ -164,7 +164,7 @@
     },
     "peer": {
       "dperf": "archive/udp",
-      "dpdk": "archive/dperf-peer"
+      "dpdk": "archive/dperf-peer-measured"
     },
     "build": {
       "kind": "udp",
@@ -183,7 +183,7 @@
     },
     "peer": {
       "dperf": "archive/udp",
-      "dpdk": "archive/dperf-peer"
+      "dpdk": "archive/dperf-peer-measured"
     },
     "build": {
       "kind": "udp",
