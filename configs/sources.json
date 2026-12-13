@@ -11,7 +11,7 @@
     "skio": "6322952148d857af3f6bc484c32c0969a968ee94"
   },
   "dpdk": {
-    "archive/dperf-peer": "10c09b1133bcb4581403e62dc882a5b6892f052d",
+    "archive/dperf-peer": "85cbcc4b42dd203c615ac243163194217c84214f",
     "archive/peer-native": "fa412cb2bdb5c1bff7ebff98a701fd96cf82ae16",
     "archive/skio-c": "b374e6826bdf6c40dc83b8a16cf1ffc0f9ce0b66",
     "archive/skio-nc": "6d1d411229127cc4b8b2fcad18c9a6e674b42b54",
@@ -31,7 +31,8 @@
     "skio": "9ca0fdcfcb8087f734f6cf3f76be17583c527a34"
   },
   "spdk": {
-    "skio": "782497697bccd73ee41146c66f2f61fe5666afe5"
+    "skio": "782497697bccd73ee41146c66f2f61fe5666afe5",
+    "baseline/idmauth": "83b4723f59a620b72311002dbe3c2f43c10a43d4"
   },
   "fio": {
     "master": "adeceb86edb28070cbae79dd38b5ec7354271063"

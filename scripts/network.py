@@ -5,6 +5,7 @@ import shlex
 import shutil
 import subprocess
 
+import peer_tools
 from sources import ROOT
 
 ARM = 'aarch64-linux-gnu-'
@@ -109,18 +110,31 @@ def peer(recipe, src, work, dest, jobs):
     """Native build on the traffic host. No SSH or traffic generation."""
     env = os.environ.copy()
     dpdk = src / 'dpdk'
-    frontend = env.get('SKIO_DPDK_GCC')
-    if frontend:
-        env.update(CC=f'gcc-14 -B{frontend}/', CXX=f'g++-14 -B{frontend}/')
-    if recipe['kind'] == 'simpleperf':
+    simple = recipe['kind'] == 'simpleperf'
+    tools = peer_tools.prepare(work, simple)
+    task = []
+    cc = ['cc']
+    if tools:
+        root, cpus, driver, runtime = tools
+        for key in ('CC', 'CXX'):
+            env.pop(key, None)
+        cc.append(f'-B{runtime}/')
+    if simple:
+        old = str(root / 'fpga_eval/dpdk') if tools else str(dpdk)
+        frontend = env.get('SKIO_DPDK_GCC')
+        if tools:
+            frontend = work / 'compiler/gcc-old'
+            task = ['taskset', '-c', ','.join(map(str, cpus['48K']))]
+        if frontend:
+            env.update(CC=f'gcc-14 -B{frontend}/', CXX=f'g++-14 -B{frontend}/')
         build = dpdk / 'build'
-        run('meson', 'setup', build, dpdk, '-Dexamples=all', env=env)
+        run(*task, 'meson', 'setup', build, dpdk, '-Dexamples=all', env=env)
         listing = subprocess.check_output(['ninja', '-C', build, '-t', 'targets', 'all'], text=True)
         archives = [s.split(':')[0] for s in listing.splitlines()
                     if s.startswith(('lib/librte_', 'drivers/librte_')) and '.a:' in s]
         if not archives:
             raise ValueError('No DPDK static targets found')
-        run('ninja', '-j', str(jobs), '-C', build, *archives, env=env)
+        run(*task, 'ninja', '-j', str(jobs), '-C', build, *archives, env=env)
         app = src / 'application/examples/simpleperf'
         pc = build / 'meson-uninstalled'
         if not (pc / 'libdpdk-uninstalled.pc').is_file():
@@ -128,17 +142,26 @@ def peer(recipe, src, work, dest, jobs):
         flags = subprocess.check_output(['pkg-config', '--cflags', '--libs', '--static', 'libdpdk'],
                                         env=dict(os.environ, PKG_CONFIG_PATH=str(pc)), text=True)
         output = dest / 'simpleperf-peer.debug'
-        old = os.environ.get('SKIO_PEER_SOURCE', str(dpdk))
-        run('cc', '-D_GNU_SOURCE', '-DALLOW_EXPERIMENTAL_API', '-O3', '-g',
+        old = os.environ.get('SKIO_PEER_SOURCE', old)
+        run(*task, *cc, '-D_GNU_SOURCE', '-DALLOW_EXPERIMENTAL_API', '-O3', '-g',
             f'-fdebug-prefix-map={app}=/tmp/dbchecker-simpleperf-20261007',
             f'-fdebug-prefix-map={dpdk}={old}', 'simpleperf.c', '-o', output,
             *shlex.split(flags), '-lm', cwd=app)
     else:
-        prefix = Path('/opt/skio/dpdk')
-        install = setup(work, dpdk, jobs, [], prefix=prefix, env=env)
+        # DPDK embeds the relative path from this out-of-tree build to source.
+        prefix = (root / 'build/x86/dpdk/install') if tools else Path('/opt/skio/dpdk')
+        source = work / 'dpdk'
+        dpdk.rename(source)
+        if tools:
+            env.update(PATH=f"{driver}:{env['PATH']}", PYTHONDONTWRITEBYTECODE='1')
+        install = setup(work, source, jobs, [], prefix=prefix, env=env,
+                        build=work / 'build/x86/dpdk/build')
         app = src / 'dperf'
-        run('make', '-B', 'CC=gcc', f'PKGCONF=pkg-config --define-variable=prefix={install}',
-            cwd=app, env=pkg_env(install))
+        if tools:
+            peer_tools.compile_dperf(app, install, pkg_env(install), root, cpus, runtime)
+        else:
+            run('make', '-B', 'CC=gcc', f'PKGCONF=pkg-config --define-variable=prefix={install}',
+                cwd=app, env=pkg_env(install))
         output = dest / 'dperf-peer'
         shutil.copy2(app / 'build/dperf', output)
     return [output]

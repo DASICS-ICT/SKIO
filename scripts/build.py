@@ -105,6 +105,8 @@ def main():
                     outputs = network.board(*inputs, meson=meson)
                 else:
                     outputs = network.peer(*inputs)
+                    if (work / "toolchain.json").is_file():
+                        report["peer_toolchain"] = json.loads((work / "toolchain.json").read_text())
                 group = target
             for path in outputs:
                 key = group + '/' + path.name
