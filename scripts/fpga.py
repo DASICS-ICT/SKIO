@@ -1,10 +1,12 @@
 """Build the NF-PCIe platform in the exported MPSoC tree, never on the board."""
+import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import warnings
 
+import implementation
 from sources import ROOT, LOCK, REPOS, git
 
 PROJECT = 'shell_nvme_nf-pcie'
@@ -64,6 +66,10 @@ def synthesize(mp, work, platform):
                  'FPGA_ACT=' + stage, 'FPGA_VAL=' + value,
                  f'VIVADO_PRJ_LOC={work / "projects"}', 'vivado_prj'],
                 mp, work / (stage + '.log'), outputs, env)
+    data = implementation.read(dcp.parent/'impl_rpt')
+    (work/'implementation.json').write_text(json.dumps(data, indent=2)+'\n')
+    if not data['setup_met']:
+        warnings.warn(f"Vivado setup timing not met, WNS {data['wns_ns']} ns. See {dcp.parent/'impl_rpt'}")
 
 
 def firmware(mp, variant, work, platform, dtb):
