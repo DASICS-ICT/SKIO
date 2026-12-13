@@ -155,5 +155,43 @@
       "strip": false,
       "checker": true
     }
+  },
+  "queue-native": {
+    "hardware": "archive/refill-64b",
+    "board": {
+      "dpdk": "archive/queue-native",
+      "dperf": "profiling/queue-depth"
+    },
+    "peer": {
+      "dperf": "archive/udp",
+      "dpdk": "archive/dperf-peer"
+    },
+    "build": {
+      "kind": "udp",
+      "output": "dperf-native-q8192",
+      "root": "/tmp/dperf-native-q8192-20260911/dperf-src",
+      "prefix": "/tmp/dperf-native-q8192-20260911/dpdk-install",
+      "strip": true,
+      "checker": false
+    }
+  },
+  "queue-skio-nc": {
+    "hardware": "archive/refill-64b",
+    "board": {
+      "dpdk": "archive/skio-nc",
+      "dperf": "profiling/queue-depth"
+    },
+    "peer": {
+      "dperf": "archive/udp",
+      "dpdk": "archive/dperf-peer"
+    },
+    "build": {
+      "kind": "udp",
+      "output": "dperf-skio-nc-q8192",
+      "root": "/tmp/dperf-q8192-src-20260911",
+      "prefix": "/tmp/dperf-udp-latest-20260911/dpdk-install",
+      "strip": true,
+      "checker": true
+    }
   }
 }

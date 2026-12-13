@@ -22,13 +22,15 @@
     "profiling/simpleperf-one-entry": "2b79f903b0b4e610aec43cfc84c311cd9eabe44e",
     "profiling/simpleperf-peer": "75fcf52863b414e5bb2f956d51333fb2303f763a",
     "profiling/simpleperf-rx-stream": "2d1a65cb4588ec747454f75c0491310b9b1dd789",
-    "skio": "46066019a2216237e475f49b7de30b8958a1bb69"
+    "skio": "46066019a2216237e475f49b7de30b8958a1bb69",
+    "archive/queue-native": "0a10b15dc1192cad28dbbeae74869f23a308a93e"
   },
   "dperf": {
     "archive/udp": "e9e7450c44b54d642d61e90b0584455cd62eea29",
     "profiling/dperf-breakdown": "4b39063fc81912723e8979ddc772e8e0d44d9f22",
     "profiling/dperf-cache-core": "56c859e4da89d2dba77cbb4de72e4e2a9683665a",
-    "skio": "9ca0fdcfcb8087f734f6cf3f76be17583c527a34"
+    "skio": "9ca0fdcfcb8087f734f6cf3f76be17583c527a34",
+    "profiling/queue-depth": "ed47563b71592868561811f8f460de799a010104"
   },
   "spdk": {
     "skio": "782497697bccd73ee41146c66f2f61fe5666afe5",
