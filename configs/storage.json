@@ -1,0 +1,30 @@
+{
+  "toolchain_sha256": "058ebf7118ae52c33a4526d3e03a37781bb7f7a8d1f07439057cdbe95e799bf1",
+  "modes": {
+    "skio-c": {"hardware": "archive/refill-64b", "driver": "skio", "cflags": "-DSPDK_DBCHECKER_NO_CACHE=0", "enable": 3},
+    "idmauth": {"hardware": "baseline/idmauth", "driver": "baseline/idmauth", "cflags": "", "enable": 1},
+    "native": {"hardware": "archive/refill-64b", "driver": "skio", "cflags": "-DSPDK_DBCHECKER_NATIVE=1", "enable": 0},
+    "skio-nc": {"hardware": "archive/refill-64b", "driver": "skio", "cflags": "-DSPDK_DBCHECKER_NO_CACHE=1", "enable": 3}
+  },
+  "workloads": {
+    "sr_4k": ["read", "4k", 10],
+    "sr_8k": ["read", "8k", 10],
+    "sr_16k": ["read", "16k", 10],
+    "sr_32k": ["read", "32k", 10],
+    "sr_64k": ["read", "64k", 10],
+    "sr_128k": ["read", "128k", 10],
+    "rr": ["randread", "4k", 30]
+  },
+  "qd": 64,
+  "ramp_seconds": 5,
+  "mmio_delay": 19,
+  "reference": {
+    "sr_4k": {"native": 1013, "idmauth": 774, "skio-nc": 939.72, "skio-c": 900},
+    "sr_8k": {"native": 1799, "idmauth": 1247, "skio-nc": 1781.23, "skio-c": 1639.03},
+    "sr_16k": {"native": 2425, "idmauth": 1607, "skio-nc": 2394.34, "skio-c": 2418.80},
+    "sr_32k": {"native": 2271, "idmauth": 2166, "skio-nc": 2267.12, "skio-c": 2254.92},
+    "sr_64k": {"native": 2879, "idmauth": 2157, "skio-nc": 2151.92, "skio-c": 2858.53},
+    "sr_128k": {"native": 2869, "idmauth": 2870, "skio-nc": 2679.57, "skio-c": 2817.47},
+    "rr": {"native": 220, "idmauth": 174, "skio-nc": 200.747, "skio-c": 198.232}
+  }
+}
