@@ -19,7 +19,7 @@ dt_data=device_tree/data
 for file in zynqmp.dtsi zynqmp-clk-ccf.dtsi; do
   git -C "$mp/bootstrap/dt-gen" show "$dt:$dt_data/kernel_dtsi/2019.1/zynqmp/$file" >"$work/$file"
 done
-out="build/$variant"
+out="${2:-build/$variant}"
 mkdir -p "$out"
 cpp -I "$work" -E -P -x assembler-with-cpp "$work/$top.dts" |
   dtc -I dts -O dtb -o "$work/zynqmp.dtb" -

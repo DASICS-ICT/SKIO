@@ -14,14 +14,26 @@ def run(*args, **kwargs):
     subprocess.run(args, check=True, **kwargs)
 
 
-def setup(work, src, jobs, flags, *, target=None, prefix=None, env=None):
-    build = work / 'dpdk-build'
+def board_meson():
+    override = os.environ.get('SKIO_BOARD_MESON')
+    if override:
+        return override
+    # The reference ARM builds used Meson 1.9.1. Keep native peer tooling independent.
+    for tool in [shutil.which('meson'), Path.home() / 'miniconda3/envs/dpdk/bin/meson']:
+        if tool and os.access(tool, os.X_OK):
+            if subprocess.check_output([tool, '--version'], text=True).strip() == '1.9.1':
+                return str(tool)
+    return 'meson'
+
+
+def setup(work, src, jobs, flags, *, target=None, prefix=None, env=None, build=None, meson='meson'):
+    build = build or work / 'dpdk-build'
     options = ['--prefix', prefix] if prefix else []
-    run('meson', 'setup', build, src, *flags, *options, env=env)
+    run(meson, 'setup', build, src, *flags, *options, env=env)
     run('ninja', '-C', build, '-j', str(jobs), *([target] if target else []), env=env)
     if target:
         return build / target
-    run('meson', 'install', '--no-rebuild', '-C', build, '--destdir', work / 'stage', env=env)
+    run(meson, 'install', '--no-rebuild', '-C', build, '--destdir', work / 'stage', env=env)
     return work / 'stage' / prefix.relative_to('/')
 
 
@@ -47,7 +59,7 @@ def diagnostic(app, install, env):
     return 'LDFLAGS=' + shlex.join(libs)
 
 
-def board(recipe, src, work, dest, jobs):
+def board(recipe, src, work, dest, jobs, meson):
     flags = ['--cross-file', ROOT / 'configs/cross-arm64.ini']
     original = Path(recipe['root']).expanduser()
     output = dest / recipe['output']
@@ -58,7 +70,8 @@ def board(recipe, src, work, dest, jobs):
                   '-Denable_dbchecker=true', '-Dbuildtype=debugoptimized', '-Doptimization=3',
                   '-Ddefault_library=static', '-Dexamples=simpleperf', '-Dtests=false',
                   '-Denable_drivers=net/intel/ixgbe,mempool/ring,bus/pci,bus/vdev,bus/platform']
-        binary = setup(work, work / 'dpdk-src', jobs, flags, target='examples/dpdk-simpleperf')
+        binary = setup(work, work / 'dpdk-src', jobs, flags, target='examples/dpdk-simpleperf',
+                       meson=meson)
         shutil.copy2(binary, output)
         return [output]
 
@@ -68,7 +81,13 @@ def board(recipe, src, work, dest, jobs):
     if diag or recipe['strip']:
         flags.append('-Dbuildtype=release')
     prefix = Path(recipe['prefix']).expanduser()
-    install = setup(work, src / 'dpdk', jobs, flags, prefix=prefix)
+    # DPDK embeds __FILE__ relative to the Meson build directory, even after strip.
+    if diag or recipe['strip']:
+        source, build = work / 'dpdk-src', work / 'dpdk-build'
+    else:
+        source, build = work / 'dpdk', work / 'build/arm64/dpdk/build'
+    (src / 'dpdk').rename(source)
+    install = setup(work, source, jobs, flags, prefix=prefix, build=build, meson=meson)
     app = src / 'dperf'
     env = pkg_env(install)
     env['CFLAGS'] = f'-fdebug-prefix-map={install}={prefix} -fdebug-prefix-map={app}={original}'
@@ -83,4 +102,43 @@ def board(recipe, src, work, dest, jobs):
     if recipe.get('barrier_control'):
         run('python3', ROOT / 'scripts/barrier-off.py', dest.parent)
         return [output, dest / 'dperf-breakdown-off']
+    return [output]
+
+
+def peer(recipe, src, work, dest, jobs):
+    """Native build on the traffic host. No SSH or traffic generation."""
+    env = os.environ.copy()
+    dpdk = src / 'dpdk'
+    frontend = env.get('SKIO_DPDK_GCC')
+    if frontend:
+        env.update(CC=f'gcc-14 -B{frontend}/', CXX=f'g++-14 -B{frontend}/')
+    if recipe['kind'] == 'simpleperf':
+        build = dpdk / 'build'
+        run('meson', 'setup', build, dpdk, '-Dexamples=all', env=env)
+        listing = subprocess.check_output(['ninja', '-C', build, '-t', 'targets', 'all'], text=True)
+        archives = [s.split(':')[0] for s in listing.splitlines()
+                    if s.startswith(('lib/librte_', 'drivers/librte_')) and '.a:' in s]
+        if not archives:
+            raise ValueError('No DPDK static targets found')
+        run('ninja', '-j', str(jobs), '-C', build, *archives, env=env)
+        app = src / 'application/examples/simpleperf'
+        pc = build / 'meson-uninstalled'
+        if not (pc / 'libdpdk-uninstalled.pc').is_file():
+            raise FileNotFoundError(pc / 'libdpdk-uninstalled.pc')
+        flags = subprocess.check_output(['pkg-config', '--cflags', '--libs', '--static', 'libdpdk'],
+                                        env=dict(os.environ, PKG_CONFIG_PATH=str(pc)), text=True)
+        output = dest / 'simpleperf-peer.debug'
+        old = os.environ.get('SKIO_PEER_SOURCE', str(dpdk))
+        run('cc', '-D_GNU_SOURCE', '-DALLOW_EXPERIMENTAL_API', '-O3', '-g',
+            f'-fdebug-prefix-map={app}=/tmp/dbchecker-simpleperf-20261007',
+            f'-fdebug-prefix-map={dpdk}={old}', 'simpleperf.c', '-o', output,
+            *shlex.split(flags), '-lm', cwd=app)
+    else:
+        prefix = Path('/opt/skio/dpdk')
+        install = setup(work, dpdk, jobs, [], prefix=prefix, env=env)
+        app = src / 'dperf'
+        run('make', '-B', 'CC=gcc', f'PKGCONF=pkg-config --define-variable=prefix={install}',
+            cwd=app, env=pkg_env(install))
+        output = dest / 'dperf-peer'
+        shutil.copy2(app / 'build/dperf', output)
     return [output]
