@@ -25,6 +25,7 @@ def binaries(rows, peer, dirs):
         require(digest(matches[0]) == refs[role+'/'+name], f'Unexpected {role}/{name} SHA-256')
         result[name] = matches[0]
     result['worker.py'] = Path(__file__).with_name('worker.py')
+    result['pages.py'] = ROOT/'experiments/pages.py'
     return result
 
 

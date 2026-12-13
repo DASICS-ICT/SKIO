@@ -1,5 +1,6 @@
 """Run via SSH in a private directory. Keep ownership of the benchmark until exit."""
 import fcntl
+import pages
 import hashlib
 import json
 import mmap
@@ -100,7 +101,7 @@ def collect_pages(pid, owned):
     # Only the child's own mapped inode can be released at the end of this session.
     for line in Path('/proc/%d/maps' % pid).read_text().splitlines():
         cols = line.split()
-        if len(cols) == 6 and re.fullmatch(r'/dev/hugepages/(rte|skio-[a-z0-9]+)map_\d+', cols[5]):
+        if len(cols) == 6 and re.fullmatch(r'/dev/hugepages/skio-[a-z0-9]+map_\d+', cols[5]):
             owned[Path(cols[5])] = int(cols[4])
 
 
@@ -125,6 +126,7 @@ class Worker:
         self.board = board
         self.process = self.monitor = self.initial = None
         self.owned = {}
+        self.reservation = None
         self.restore_cpu = self.restore_scan = False
         self.lock = socket.socket(socket.AF_UNIX)
         self.lock.bind('\0skio-overhead')
@@ -156,9 +158,20 @@ class Worker:
                     if self.restore_scan:
                         KMEM.write_text('scan=on')
                         self.restore_scan = False
+        self.release_trial()
+
+    def release_trial(self):
         if self.owned:
-            release(self.owned)
+            released = release(self.owned)
             self.owned.clear()
+        elif self.reservation is not None:
+            start, count = self.reservation
+            released = pages.reclaim(start, time.time_ns(), count)
+            self.reservation = None
+        else:
+            return 0
+        check(pages.empty() == self.initial['pages'], 'Page pool not restored after trial')
+        return released
 
     def handle(self, op, **kw):
         if op == 'preflight':
@@ -184,7 +197,10 @@ class Worker:
             self.log = self.base.with_suffix('.log')
             self.start = self.base.with_suffix('.go')
             if kw['conf']:
-                self.base.with_suffix('.conf').write_text(kw['conf'])
+                free = pages.empty()
+                conf = self.base.with_suffix('.conf')
+                conf.write_text(kw['conf'])
+                self.reservation = (conf.stat().st_mtime_ns, free)
                 if self.board:
                     with self.base.with_suffix('.jsonl').open('xb') as f:
                         self.monitor = sp.Popen([sys.executable, '-u', __file__, 'monitor'],
@@ -199,7 +215,8 @@ class Worker:
             while kw['marker'] not in self.log.read_text():
                 check(self.process.poll() is None and time.monotonic()-start < 63, 'Startup failed')
                 time.sleep(.1)
-            collect_pages(self.process.pid, self.owned)
+            if self.reservation is None:
+                collect_pages(self.process.pid, self.owned)
             return snapshot() if self.board else None
         if op == 'go':
             self.start.touch(exist_ok=False)
@@ -208,7 +225,7 @@ class Worker:
                 self.stop()
             status = self.process.wait(timeout=75)
             self.stop_monitor()
-            data = dict(log=self.log.read_text(), rc=status)
+            data = dict(log=self.log.read_text(), rc=status, released=self.release_trial())
             if self.board:
                 data['state'] = snapshot()
                 monitor = self.base.with_suffix('.jsonl')

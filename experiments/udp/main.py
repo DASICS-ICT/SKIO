@@ -83,7 +83,9 @@ def deploy(host, role, folder, files):
     test "$(cat vendor)" = 0x8086 && test "$(cat device)" = 0x10fb || exit 1
     test "$(basename "$(readlink driver)")" = vfio-pci
     test "$(cat /sys/kernel/mm/hugepages/hugepages-2048kB/free_hugepages)" = {1024 if role == 'board' else 2048}
-    ! pgrep -x 'dperf.*|simpleperf.*|fio|dpdk-.*' >/dev/null || exit 1
+    for pattern in 'dperf.*' 'simpleperf.*' fio 'dpdk-.*' 'spdk.*'; do
+        if pgrep -x "$pattern" >/dev/null; then exit 1; else test "$?" -eq 1; fi
+    done
     cat /proc/sys/kernel/random/boot_id
     mktemp -d /tmp/skio-udp-XXXXXXXX"""
     boot, tmp = request(host, cmd).decode().splitlines()
@@ -134,6 +136,11 @@ def trial(a, c, board, peer):
     out.mkdir()
     name = '/' + c['id'] + '.conf'
     server, client = board['tmp']+name, peer['tmp']+name
+    pools = [('board', board, server, 1024), ('peer', peer, client, 2048)]
+    helper = (HERE.parent/'pages.py').read_bytes()
+    for role, host, _, expected in pools:
+        count = request(host['host'], 'python3 -I -', helper + b'\nprint(empty())\n')
+        require(int(count) == expected, f'{role} pool changed before launch')
     for role, host, conf in [('server', a.board, server), ('client', a.peer, client)]:
         text = config(role, c)
         (out/(role+'.conf')).write_text(text)
@@ -160,6 +167,10 @@ def trial(a, c, board, peer):
             (out/'server.log').write_bytes(request(a.board, 'cat '+server+'.log'))
             if c['queue'] and not brc:
                 (out/'perf.log').write_bytes(request(a.board, 'cat '+server+'.perf'))
+        for role, host, conf, count in pools:
+            code = f'\nimport time\nprint(reclaim(Path({conf!r}).stat().st_mtime_ns, time.time_ns(), {count}))\n'
+            released = request(host['host'], 'python3 -I -', helper + code.encode())
+            (out/(role+'.released')).write_bytes(released)
         require(rc == brc == 0, (rc, brc))
         if observer:
             observer.result()
@@ -187,7 +198,8 @@ def collect(a, cases):
     peer = deploy(a.peer, 'peer', a.peer_bin, ['dperf-peer'])
     save(a.out/'deployment.json', dict(image=image, board=board, peer=peer, platform=a.platform,
                                       clock=check.decode(), link=LINK,
-                                      sources={p.name:digest(p) for p in HERE.glob('*.py')}))
+                                      sources={p.name:digest(p) for p in
+                                               [*HERE.glob('*.py'), HERE/'measure.c', HERE.parent/'pages.py']}))
     measure(a, board)
     for c in cases:
         trial(a, c, board, peer)
