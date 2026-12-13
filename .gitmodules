@@ -1,0 +1,15 @@
+[submodule "hardware/mpsoc"]
+	path = hardware/mpsoc
+	url = https://github.com/IO-DASICS/serve_hw_sw_dev
+[submodule "software/dpdk"]
+	path = software/dpdk
+	url = https://github.com/DASICS-ICT/dpdk
+[submodule "software/dperf"]
+	path = software/dperf
+	url = https://github.com/DASICS-ICT/dperf
+[submodule "software/spdk"]
+	path = software/spdk
+	url = https://github.com/DASICS-ICT/spdk
+[submodule "software/fio"]
+	path = software/fio
+	url = https://github.com/axboe/fio
