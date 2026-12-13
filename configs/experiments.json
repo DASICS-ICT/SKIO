@@ -1,47 +1,159 @@
 {
   "simpleperf-complete": {
     "hardware": "skio",
-    "board": {"dpdk": "profiling/simpleperf-complete"},
-    "peer": {"dpdk": "archive/peer-native", "application": "profiling/simpleperf-peer"}
+    "board": {
+      "dpdk": "profiling/simpleperf-complete"
+    },
+    "peer": {
+      "dpdk": "archive/peer-native",
+      "application": "profiling/simpleperf-peer"
+    },
+    "build": {
+      "kind": "simpleperf",
+      "output": "simpleperf-complete.debug",
+      "root": "/tmp/dbchecker-complete-20261016"
+    }
   },
   "simpleperf-rx-stream": {
     "hardware": "skio",
-    "board": {"dpdk": "profiling/simpleperf-rx-stream"},
-    "peer": {"dpdk": "archive/peer-native", "application": "profiling/simpleperf-peer"}
+    "board": {
+      "dpdk": "profiling/simpleperf-rx-stream"
+    },
+    "peer": {
+      "dpdk": "archive/peer-native",
+      "application": "profiling/simpleperf-peer"
+    },
+    "build": {
+      "kind": "simpleperf",
+      "output": "simpleperf-rx-stream.debug",
+      "root": "/tmp/dbchecker-rx-stream-20261016"
+    }
   },
   "simpleperf-one-entry": {
     "hardware": "skio",
-    "board": {"dpdk": "profiling/simpleperf-one-entry"},
-    "peer": {"dpdk": "archive/peer-native", "application": "profiling/simpleperf-peer"}
+    "board": {
+      "dpdk": "profiling/simpleperf-one-entry"
+    },
+    "peer": {
+      "dpdk": "archive/peer-native",
+      "application": "profiling/simpleperf-peer"
+    },
+    "build": {
+      "kind": "simpleperf",
+      "output": "simpleperf-one-entry.debug",
+      "root": "/tmp/dbchecker-simpleperf-one-entry-20261008"
+    }
   },
   "dperf-breakdown": {
     "hardware": "skio",
-    "board": {"dpdk": "profiling/dperf-base", "dperf": "profiling/dperf-breakdown"},
-    "peer": {"dperf": "archive/udp", "dpdk": "archive/dperf-peer"}
+    "board": {
+      "dpdk": "profiling/dperf-base",
+      "dperf": "profiling/dperf-breakdown"
+    },
+    "peer": {
+      "dperf": "archive/udp",
+      "dpdk": "archive/dperf-peer"
+    },
+    "build": {
+      "kind": "diagnostic",
+      "output": "dperf-breakdown",
+      "root": "/tmp/dbchecker-breakdown-20260922",
+      "prefix": "/tmp/dbchecker-buffered-dperf-20260916/dpdk-install",
+      "barrier_control": true
+    }
   },
   "dperf-cache-core": {
     "hardware": "skio",
-    "board": {"dpdk": "profiling/dperf-base", "dperf": "profiling/dperf-cache-core"},
-    "peer": {"dperf": "archive/udp", "dpdk": "archive/dperf-peer"}
+    "board": {
+      "dpdk": "profiling/dperf-base",
+      "dperf": "profiling/dperf-cache-core"
+    },
+    "peer": {
+      "dperf": "archive/udp",
+      "dpdk": "archive/dperf-peer"
+    },
+    "build": {
+      "kind": "diagnostic",
+      "output": "dperf-study",
+      "root": "/tmp/dbchecker-cache-core-20260922",
+      "prefix": "/tmp/dbchecker-buffered-dperf-20260916/dpdk-install",
+      "barrier_control": false
+    }
   },
   "udp-native": {
     "hardware": "archive/refill-64b",
-    "board": {"dpdk": "baseline/native", "dperf": "archive/udp"},
-    "peer": {"dperf": "archive/udp", "dpdk": "archive/dperf-peer"}
+    "board": {
+      "dpdk": "baseline/native",
+      "dperf": "archive/udp"
+    },
+    "peer": {
+      "dperf": "archive/udp",
+      "dpdk": "archive/dperf-peer"
+    },
+    "build": {
+      "kind": "udp",
+      "output": "dperf-native",
+      "root": "~/dasics/dmachecker/dperf/dperf",
+      "prefix": "~/dasics/dmachecker/dperf/build/arm64/dpdk/install",
+      "strip": false,
+      "checker": false
+    }
   },
   "udp-skio-c": {
     "hardware": "archive/refill-64b",
-    "board": {"dpdk": "archive/skio-c", "dperf": "archive/udp"},
-    "peer": {"dperf": "archive/udp", "dpdk": "archive/dperf-peer"}
+    "board": {
+      "dpdk": "archive/skio-c",
+      "dperf": "archive/udp"
+    },
+    "peer": {
+      "dperf": "archive/udp",
+      "dpdk": "archive/dperf-peer"
+    },
+    "build": {
+      "kind": "udp",
+      "output": "dperf-skio",
+      "root": "/tmp/dperf-udp-latest-20260911/dperf-src",
+      "prefix": "/tmp/dperf-udp-latest-20260911/dpdk-install",
+      "strip": true,
+      "checker": true
+    }
   },
   "udp-skio-nc": {
     "hardware": "archive/refill-64b",
-    "board": {"dpdk": "archive/skio-nc", "dperf": "archive/udp"},
-    "peer": {"dperf": "archive/udp", "dpdk": "archive/dperf-peer"}
+    "board": {
+      "dpdk": "archive/skio-nc",
+      "dperf": "archive/udp"
+    },
+    "peer": {
+      "dperf": "archive/udp",
+      "dpdk": "archive/dperf-peer"
+    },
+    "build": {
+      "kind": "udp",
+      "output": "dperf-skio-nc",
+      "root": "/tmp/dperf-udp-latest-20260911/dperf-src",
+      "prefix": "/tmp/dperf-udp-latest-20260911/dpdk-install",
+      "strip": true,
+      "checker": true
+    }
   },
   "udp-idmauth": {
     "hardware": "baseline/idmauth",
-    "board": {"dpdk": "baseline/idmauth", "dperf": "archive/udp"},
-    "peer": {"dperf": "archive/udp", "dpdk": "archive/dperf-peer"}
+    "board": {
+      "dpdk": "baseline/idmauth",
+      "dperf": "archive/udp"
+    },
+    "peer": {
+      "dperf": "archive/udp",
+      "dpdk": "archive/dperf-peer"
+    },
+    "build": {
+      "kind": "udp",
+      "output": "dperf-dmaauth",
+      "root": "~/vscode/mpsoc-dev/.build-dmaauth/dperf",
+      "prefix": "~/vscode/mpsoc-dev/.build-dmaauth/build/arm64/dpdk/install",
+      "strip": false,
+      "checker": true
+    }
   }
 }

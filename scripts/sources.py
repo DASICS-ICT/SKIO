@@ -47,8 +47,9 @@ def verify():
           f'{len(CASES)} experiment profiles OK')
 
 
-def export(name, out):
-    items = list(selection(CASES[name]))
+def export(name, out, groups=None):
+    items = [item for item in selection(CASES[name])
+             if groups is None or item[0].split('/')[0] in groups]
     try:
         out.mkdir(parents=True, exist_ok=False)
     except FileExistsError:
