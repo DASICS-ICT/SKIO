@@ -24,7 +24,7 @@ python3 hardware/mpsoc/dbchecker/sim_env/offloading/run.py
 python3 hardware/mpsoc/dbchecker/sim_env/run_buffered_check.py --output build/offloading-demo/skio --jobs 8
 ```
 
-[版本清单](../configs/sources.json) 锁定配套的 MPSoC、DBChecker 和 DPDK。四个新参考指纹来自本机独立构建，包括 `board/bin/simpleperf-offloading.debug`、`hw/bin/zynqmp.dtb` 和 `src/hardware/mpsoc/dbchecker/build/` 下的两个 Verilog 文件。构建会将 FIRRTL 注释中的源码路径改成相对路径。构建清单在输出目录的 `manifest.json`。
+[版本清单](../configs/sources.json) 锁定配套的 MPSoC、DBChecker 和 DPDK。[参考指纹](../configs/reference.sha256) 包括板端程序、设备树、两个 Verilog 文件和首次试验的 BOOT.bin。构建会将 FIRRTL 注释中的源码路径改成相对路径。构建清单在输出目录的 `manifest.json`。
 
 [回放脚本](../hardware/mpsoc/dbchecker/sim_env/offloading/run.py) 有三种用法。
 
@@ -58,4 +58,20 @@ vivado -mode batch -source ../../sim_env/offloading/ooc.tcl
 
 [板端示例](../software/dpdk/examples/simpleperf/simpleperf.c) 选择 `--rx`、`--tx` 或 `--duplex`，`--ring-depth` 支持 64、128、256、512，默认 512。限 82599 单物理功能、队列 0、MTU 1500、RX 2048 B 单缓冲区、TX 单段且每槽 RS。使用 `81000000.dbchecker`，平台版按 AXI ID 位 4 区分 S00 和 S01，假定网卡独占 S00。
 
-真实设备启用前，按 [平台接线](../hardware/mpsoc/fpga/shell/nf-pcie/fpga/scripts/mpsoc.tcl) 对照 ILA 的 SLOT_0 和 SLOT_2。确认高 16 位能往返、来源位稳定、原生地址不超过 48 位、环读写为完整槽、突发不超过 512 B，并核对数据先于 DD 可见及重启时旧请求不会进入新授权。按 RX、TX、双向依次低速回放。当前未发布整机 bitstream 或启动包，尚无 offloading 的 BOOT.bin 参考指纹，`image` 验收须等首次平台构建和板级验证。
+## 板级测试结果
+
+**2026-12-15 的 ZU19EG 试验镜像未通过完整联调。** 整机 383,017 条网络全部布通，250 MHz 下最差建立余量 −0.459 ns，总负余量 −242.808 ns。复用同一份 system.bit 和四份固件执行 `image --verify`，生成的 BOOT.bin 和设备树与试验镜像逐字节一致。指纹用于复现这次试验。
+
+两端使用直连 82599，板端运行 offloading PMD，对端运行原生 PMD。独立的逐包测试程序在每个方向按每秒最多 5,000 包发送，检查长度、顺序、内容、两端统计、检查器状态和端口清理。包长不含 FCS。512 槽环每个方向以 51,200 包为目标，相当于 100 圈。
+
+| 包长 | RX | TX | 双向 |
+| --- | --- | --- | --- |
+| 64 B | 通过 | 通过 | 通过 |
+| 512 B | 通过 | 通过 | 通过 |
+| 1500 B | 通过 | 失败 | 未运行 |
+
+7 组通过的测试均无误拒、错包或丢包。1500 B TX 中软件提交 511 个描述符，网卡实际发送 0 包，对端接收 0 包。停队时检查器记录 3 次普通拒绝、故障码 0。随后板端失联。剩余测试停止，64、128 和 256 槽未测。
+
+离线用 ARM64 驱动生成的同一条 1500 B 描述符回放。读范围正好覆盖 1500 B 时通过。若最后一笔从偏移 1024 开始读 30 拍、每拍 16 B，读到的范围超过授权 4 B，检查器拒绝该笔。此次未采集板端总线波形，尚不能确定实际拒绝原因。下一步按[平台接线](../hardware/mpsoc/fpga/shell/nf-pcie/fpga/scripts/mpsoc.tcl) 对照 ILA 的 SLOT_0 和 SLOT_2，记录拒绝时的地址、Index、来源、突发长度及拍宽，核对槽状态和 DD 顺序。保持原授权边界。
+
+另用项目的 `simpleperf` 验证了 64 B RX。流量机通过 `BC_START_FILE` 等待板端进入接收循环后再发包，两端统计均为 1,024 包。独立启动时发送端可能先于板端计数清零发出第一批包。端口关闭时 ixgbe 将中断回调注销成功的数量转换成 0，保留负错误码，板端仍要求停队和关闭均成功。

@@ -100,7 +100,7 @@ bl2.elf、pmufw.elf、bl31.elf 和 u-boot.elf。两项同时指定时不需要 H
 `--reuse 归档目录` 自动选择该配置的硬件目录和共享 firmware 目录，不能再指定前两项。
 `image` 负责启动包和设备树，Linux Image 使用独立的 `kernel` 目标。所有构建命令均不操作板卡。
 批量构建的板端或对端程序统一收在输出目录的 bin/，每项构建记录保留在 build/配置名/manifest.json。
-批量模式为每套硬件选择首个匹配的配置。新增的 offloading 配置已提供 board 和 hw 指纹，尚无 BOOT.bin 参考指纹。若需要某一套的完整目录，参照 index.json 中记录的 profile。
+批量模式为每套硬件选择首个匹配的配置。offloading 已记录板端程序、RTL、设备树和首次试验镜像的指纹。该镜像在 1500 B TX 测试中出现拒绝，使用前请看[板级测试结果](docs/offloading.md#板级测试结果)。若需要某一套的完整目录，参照 index.json 中记录的 profile。
 
 ### 复现环境与核对方法
 
