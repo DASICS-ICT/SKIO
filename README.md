@@ -1,5 +1,7 @@
 # SKIO
 
+当前 `offloading` 分支的 ixgbe 硬件授权实现、ARM64 驱动回放和时序结果见 [offloading 说明](docs/offloading.md)。
+
 `develop` 是工程入口。顶层 Git 只保存组件指针、配置、设备树输入和脚本。
 `main` 保留原始源码快照。两条分支有各自独立的初始提交。
 
@@ -38,6 +40,7 @@ python3 scripts/sources.py dperf-breakdown --out build/breakdown
 
 | 配置 | 用途 |
 | --- | --- |
+| offloading | ixgbe 单队列硬件建权、Index 直接查表和 DD 撤权 |
 | simpleperf-complete | 完整收发实现，含最终 TX 测量 |
 | simpleperf-rx-stream | 最终 RX 测量 |
 | simpleperf-one-entry | 同一程序切换全表和单条记录 |
@@ -97,7 +100,7 @@ bl2.elf、pmufw.elf、bl31.elf 和 u-boot.elf。两项同时指定时不需要 H
 `--reuse 归档目录` 自动选择该配置的硬件目录和共享 firmware 目录，不能再指定前两项。
 `image` 负责启动包和设备树，Linux Image 使用独立的 `kernel` 目标。所有构建命令均不操作板卡。
 批量构建的板端或对端程序统一收在输出目录的 bin/，每项构建记录保留在 build/配置名/manifest.json。
-三套独立硬件在批量模式下各选首个匹配的配置。若需要某一套的完整目录，参照 index.json 中记录的 profile。
+批量模式为每套硬件选择首个匹配的配置。新增的 offloading 配置已提供 board 和 hw 指纹，尚无 BOOT.bin 参考指纹。若需要某一套的完整目录，参照 index.json 中记录的 profile。
 
 ### 复现环境与核对方法
 
