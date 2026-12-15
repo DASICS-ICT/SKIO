@@ -26,7 +26,7 @@
     "profiling/simpleperf-rx-stream": "2d1a65cb4588ec747454f75c0491310b9b1dd789",
     "skio": "46066019a2216237e475f49b7de30b8958a1bb69",
     "archive/queue-native": "0a10b15dc1192cad28dbbeae74869f23a308a93e",
-    "offloading": "2e7dc261c600f49256e31ed5ed5b7c7b6ce67342"
+    "offloading": "2a358c0adfce6340ab15fa5f5a80e7c33ce7164a"
   },
   "dperf": {
     "archive/udp": "e9e7450c44b54d642d61e90b0584455cd62eea29",
