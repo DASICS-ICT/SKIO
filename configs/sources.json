@@ -3,14 +3,14 @@
     "archive/refill-64b": "b7b9a010743eacf12743123329a56f316ba687c6",
     "baseline/idmauth": "e2cee859414735565bc247e0d995f0697f782ee6",
     "skio": "fd3aabd51fb9d6eed302ad42ef0acf92a54d57e4",
-    "offloading": "1aadd4cc3240c033143c8fe27544697d2c3dd62c"
+    "offloading": "42e761fa5549a56a088509429f2d7335c51cc3ea"
   },
   "rtl": {
     "archive/buffered": "9ef1810c3872dbf49705e7bf992074a06f17595e",
     "archive/refill-64b": "7e6b0e92a91129ca3d113393c4ed1e2d85f527bd",
     "baseline/idmauth": "e115918894a30b562ec05cfe759ab1ed5bb9da71",
     "skio": "6322952148d857af3f6bc484c32c0969a968ee94",
-    "offloading": "aa0530f100e011c0e7ea773d8b6e7ade0e9f8716"
+    "offloading": "79d2e9014fe54cab5128c7259ad9db56f231c089"
   },
   "dpdk": {
     "archive/dperf-peer-measured": "85cbcc4b42dd203c615ac243163194217c84214f",
