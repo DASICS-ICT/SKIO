@@ -3,9 +3,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 variant=${1:-skio}
 case "$variant" in
-  skio) top=skio ;;
+  skio|offloading) top=skio ;;
   baseline/idmauth|archive/refill-64b) top=reference ;;
-  *) echo "usage: $0 [skio|archive/refill-64b|baseline/idmauth]" >&2; exit 2 ;;
+  *) echo "usage: $0 [skio|offloading|archive/refill-64b|baseline/idmauth]" >&2; exit 2 ;;
 esac
 mp=hardware/mpsoc
 ref=$(python3 -c 'import json,sys; print(json.load(open("configs/sources.json"))["mpsoc"][sys.argv[1]])' "$variant")

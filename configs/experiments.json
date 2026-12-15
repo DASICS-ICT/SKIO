@@ -193,5 +193,21 @@
       "strip": true,
       "checker": true
     }
+  },
+  "offloading": {
+    "hardware": "offloading",
+    "board": {
+      "dpdk": "offloading"
+    },
+    "peer": {
+      "dpdk": "archive/peer-native",
+      "application": "profiling/simpleperf-peer"
+    },
+    "build": {
+      "kind": "simpleperf",
+      "output": "simpleperf-offloading.debug",
+      "root": "/tmp/skio-offloading",
+      "offloading": true
+    }
   }
 }

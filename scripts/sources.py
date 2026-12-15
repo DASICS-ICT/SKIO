@@ -33,7 +33,11 @@ def verify():
         raise SystemExit(f'Submodules missing or at unexpected commits: {bad}')
     for component, versions in LOCK.items():
         repo = REPOS[component]
-        if git(repo, 'rev-parse', 'HEAD') != versions['master' if component == 'fio' else 'skio']:
+        # The offloading branch pins these three gitlinks together. Existing
+        # experiments still export the original skio revision from the lock.
+        checkout = {'fio': 'master', 'mpsoc': 'offloading', 'rtl': 'offloading',
+                    'dpdk': 'offloading'}.get(component, 'skio')
+        if git(repo, 'rev-parse', 'HEAD') != versions[checkout]:
             raise SystemExit(f'Unexpected HEAD in {repo}')
         for name, sha in versions.items():
             if git(repo, 'rev-parse', '--verify', sha + '^{commit}') != sha:

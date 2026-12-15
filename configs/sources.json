@@ -2,13 +2,15 @@
   "mpsoc": {
     "archive/refill-64b": "b7b9a010743eacf12743123329a56f316ba687c6",
     "baseline/idmauth": "e2cee859414735565bc247e0d995f0697f782ee6",
-    "skio": "fd3aabd51fb9d6eed302ad42ef0acf92a54d57e4"
+    "skio": "fd3aabd51fb9d6eed302ad42ef0acf92a54d57e4",
+    "offloading": "1aadd4cc3240c033143c8fe27544697d2c3dd62c"
   },
   "rtl": {
     "archive/buffered": "9ef1810c3872dbf49705e7bf992074a06f17595e",
     "archive/refill-64b": "7e6b0e92a91129ca3d113393c4ed1e2d85f527bd",
     "baseline/idmauth": "e115918894a30b562ec05cfe759ab1ed5bb9da71",
-    "skio": "6322952148d857af3f6bc484c32c0969a968ee94"
+    "skio": "6322952148d857af3f6bc484c32c0969a968ee94",
+    "offloading": "aa0530f100e011c0e7ea773d8b6e7ade0e9f8716"
   },
   "dpdk": {
     "archive/dperf-peer-measured": "85cbcc4b42dd203c615ac243163194217c84214f",
@@ -23,7 +25,8 @@
     "profiling/simpleperf-peer": "75fcf52863b414e5bb2f956d51333fb2303f763a",
     "profiling/simpleperf-rx-stream": "2d1a65cb4588ec747454f75c0491310b9b1dd789",
     "skio": "46066019a2216237e475f49b7de30b8958a1bb69",
-    "archive/queue-native": "0a10b15dc1192cad28dbbeae74869f23a308a93e"
+    "archive/queue-native": "0a10b15dc1192cad28dbbeae74869f23a308a93e",
+    "offloading": "2e7dc261c600f49256e31ed5ed5b7c7b6ce67342"
   },
   "dperf": {
     "archive/udp": "e9e7450c44b54d642d61e90b0584455cd62eea29",

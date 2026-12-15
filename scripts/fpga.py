@@ -39,9 +39,14 @@ def rtl(mp, variant, work):
     out.mkdir()
     source = out / 'DBChecker.v'
     checked(['mill', '-i', 'playground.runMain', 'Elaborate', '--target-dir', out],
-            checker, work / 'rtl.log', [source])
+            checker, work / 'rtl.log', [source],
+            env=dict(os.environ, DBCHECKER_VARIANT='offloading' if variant == 'offloading' else 'skio'))
+    if variant == 'offloading':
+        # FIRRTL source annotations contain the absolute export path.
+        prefix = str(checker.resolve()).lstrip('/') + '/playground/src/'
+        source.write_text(source.read_text().replace(prefix, 'playground/src/'))
     # Older integration projects read the generated file as Verilog.
-    if variant != 'skio':
+    if variant not in ('skio', 'offloading'):
         subprocess.run(['sed', '-i', r's/\blogic\b/reg/g', source], check=True)
     wrapper = out / 'dbchecker_wrapper.v'
     shutil.copy2(checker / 'playground/src' / wrapper.name, wrapper)

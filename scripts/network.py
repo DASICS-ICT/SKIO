@@ -67,8 +67,9 @@ def board(recipe, src, work, dest, jobs, meson):
     if recipe['kind'] == 'simpleperf':
         # DWARF contains the relative path from dpdk-build to dpdk-src.
         (src / 'dpdk').rename(work / 'dpdk-src')
+        mode = '-Denable_offloading=true' if recipe.get('offloading') else '-Denable_dbchecker=true'
         flags += ['-Dc_args=-fdebug-prefix-map=' + str(work) + '=' + str(original),
-                  '-Denable_dbchecker=true', '-Dbuildtype=debugoptimized', '-Doptimization=3',
+                  mode, '-Dbuildtype=debugoptimized', '-Doptimization=3',
                   '-Ddefault_library=static', '-Dexamples=simpleperf', '-Dtests=false',
                   '-Denable_drivers=net/intel/ixgbe,mempool/ring,bus/pci,bus/vdev,bus/platform']
         binary = setup(work, work / 'dpdk-src', jobs, flags, target='examples/dpdk-simpleperf',
