@@ -1,0 +1,117 @@
+--- a/drivers/net/intel/ixgbe/ixgbe_offloading.h
++++ b/drivers/net/intel/ixgbe/ixgbe_offloading.h
+@@ -4,0 +5,2 @@
++#include <stdlib.h>
++#include <string.h>
+@@ -5,0 +8,4 @@
++/* Trusted offline laboratory control, only in the A/B image. */
++#define AB_STATUS 0x20
++#define AB_ID 0x41420000u
++static int ab_native;
+@@ -24 +30,3 @@
+-	rte_write32(v, (volatile uint8_t *)d->regs + off);
++	if (off == OFF_CMD && v == 1 && ab_native)
++        v = AB_ID | 1u;
++    rte_write32(v, (volatile uint8_t *)d->regs + off);
+@@ -93 +101,8 @@
+-	off_owner = dev;
++    const char *ab = getenv("SKIO_AB");
++    if (!ab || (strcmp(ab, "native") && strcmp(ab, "offloading")) ||
++            off_read(&checker, AB_STATUS) != AB_ID) {
++        rte_platform_vfio_close(&checker);
++        return -EINVAL;
++    }
++    ab_native = !strcmp(ab, "native");
++    off_owner = dev;
+@@ -95 +110,10 @@
+-	if (ret && off_read(&checker, OFF_STATE) == OFF_IDLE) {
++    if (!ret) {
++        uint32_t path = off_read(&checker, AB_STATUS);
++        PMD_INIT_LOG(NOTICE, "AB_START path=%08x rx=%s tx=%s rx_free=%u tx_free=%u rs=%u depth=%u",
++                     path, r ? "ixgbe_recv_pkts" : "none", t ? "ixgbe_xmit_pkts_simple" : "none",
++                     r ? r->rx_free_thresh : 0, t ? t->tx_free_thresh : 0,
++                     t ? t->tx_rs_thresh : 0, t ? t->nb_tx_desc : r->nb_rx_desc);
++        if ((path & 0xffffff01u) != (AB_ID | (unsigned)ab_native))
++            ret = -EIO;
++    }
++    if (ret && off_read(&checker, OFF_STATE) == OFF_IDLE) {
+@@ -115 +139,3 @@
+-	ret = offloading_halt(&off_io);
++    PMD_INIT_LOG(NOTICE, "AB_RUN path=%08x", off_read(&checker, AB_STATUS));
++    ret = offloading_halt(&off_io);
++    PMD_INIT_LOG(NOTICE, "AB_HALT path=%08x", off_read(&checker, AB_STATUS));
+--- a/examples/simpleperf/simpleperf.c
++++ b/examples/simpleperf/simpleperf.c
+@@ -565,0 +566,63 @@
++/* Lab measurement harness. Both modes call the same unmodified workers.
++ * Time the middle six seconds only. Snapshot NIC counters outside the loop. */
++static void ab_run(void)
++{
++    struct rte_eth_stats before = {0}, after = {0}, final = {0};
++    const uint64_t hz = rte_get_tsc_hz();
++    const uint32_t seconds = g_seconds;
++    int (*worker)(void *) = g_mode_tx ? tx_worker : rx_worker;
++    uint64_t first = 0, tail = 0;
++    RTE_VERIFY(!duplex && !g_max_packets && !g_rate_bps && seconds == 6);
++    printf("AB_READY hz=%" PRIu64 " cpu=%d direction=%s size=%u burst=%u mbufs=%u\n",
++           hz, rte_lcore_id(), g_mode_tx ? "tx" : "rx", g_pkt_size, g_burst, g_num_mbufs);
++    fflush(stdout);
++    if (g_mode_tx) {
++        char gate[16];
++        RTE_VERIFY(fgets(gate, sizeof(gate), stdin) && !strcmp(gate, "go\n"));
++    } else {
++        /* Synchronize to actual ingress, so process startup is never timed. */
++        uint64_t deadline = rte_rdtsc() + 30 * hz;
++        struct rte_mbuf *bufs[32];
++        do {
++            first = rte_eth_rx_burst(g_port_id, g_queue_id, bufs, 32);
++        } while (!first && rte_rdtsc() < deadline && !g_stop);
++        RTE_VERIFY(first);
++        rte_pktmbuf_free_bulk(bufs, first);
++    }
++    g_seconds = 2;
++    g_start_tsc = 0;
++    worker(NULL);
++    const uint64_t warm = g_total_packets;
++    const uint64_t warm_ticks = g_end_tsc - g_start_tsc;
++    RTE_VERIFY(!rte_eth_stats_get(g_port_id, &before));
++    g_seconds = seconds;
++    g_start_tsc = 0;
++    g_worker_done = 0;
++    worker(NULL);
++    const uint64_t start = g_start_tsc, stop = g_end_tsc, count = g_total_packets;
++    RTE_VERIFY(!rte_eth_stats_get(g_port_id, &after));
++    if (!g_mode_tx) {
++        /* The peer sends for nine seconds. Keep draining through the end. */
++        g_start_tsc = 0;
++        g_worker_done = 0;
++        g_seconds = 2;
++        worker(NULL);
++        tail = g_total_packets;
++    }
++    rte_delay_us_sleep(100000);
++    RTE_VERIFY(!rte_eth_stats_get(g_port_id, &final));
++    printf("AB_RESULT hz=%" PRIu64 " warm_ticks=%" PRIu64 " warm=%" PRIu64
++           " ticks=%" PRIu64 " packets=%" PRIu64 " nic=%" PRIu64
++           " missed=%" PRIu64 " total=%" PRIu64 " final=%" PRIu64
++           " final_missed=%" PRIu64 " errors=%" PRIu64 " nombuf=%" PRIu64 "\n",
++           hz, warm_ticks, warm, stop-start, count,
++           g_mode_tx ? after.opackets-before.opackets : after.ipackets-before.ipackets,
++           after.imissed-before.imissed, first+warm+count+tail,
++           g_mode_tx ? final.opackets : final.ipackets,
++           final.imissed, final.ierrors+final.oerrors, final.rx_nombuf);
++    g_start_tsc = start;
++    g_end_tsc = stop;
++    g_total_packets = count;
++    g_seconds = seconds;
++}
++
+@@ -677,6 +740,2 @@
+-        /* call tx_worker directly on the main core */
+-        tx_worker(NULL);
+-    } else {
+-        /* RX mode: perform rx_worker logic on main core */
+-        rx_worker(NULL);
+-    }
++    }
++    ab_run();
