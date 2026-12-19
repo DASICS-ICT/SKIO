@@ -3,14 +3,14 @@
     "archive/refill-64b": "b7b9a010743eacf12743123329a56f316ba687c6",
     "baseline/idmauth": "e2cee859414735565bc247e0d995f0697f782ee6",
     "skio": "fd3aabd51fb9d6eed302ad42ef0acf92a54d57e4",
-    "offloading": "42e761fa5549a56a088509429f2d7335c51cc3ea"
+    "offloading": "485e7fa83de7e8cb1eeea8bec554d75ba0535742"
   },
   "rtl": {
     "archive/buffered": "9ef1810c3872dbf49705e7bf992074a06f17595e",
     "archive/refill-64b": "7e6b0e92a91129ca3d113393c4ed1e2d85f527bd",
     "baseline/idmauth": "e115918894a30b562ec05cfe759ab1ed5bb9da71",
     "skio": "6322952148d857af3f6bc484c32c0969a968ee94",
-    "offloading": "79d2e9014fe54cab5128c7259ad9db56f231c089"
+    "offloading": "e0dc666fa693036e8387098641cff83f22e3887f"
   },
   "dpdk": {
     "archive/dperf-peer-measured": "85cbcc4b42dd203c615ac243163194217c84214f",
@@ -26,7 +26,7 @@
     "profiling/simpleperf-rx-stream": "2d1a65cb4588ec747454f75c0491310b9b1dd789",
     "skio": "46066019a2216237e475f49b7de30b8958a1bb69",
     "archive/queue-native": "0a10b15dc1192cad28dbbeae74869f23a308a93e",
-    "offloading": "2a358c0adfce6340ab15fa5f5a80e7c33ce7164a"
+    "offloading": "b3bcc636674cd264e8e108eefef2796e6a2797b6"
   },
   "dperf": {
     "archive/udp": "e9e7450c44b54d642d61e90b0584455cd62eea29",
