@@ -16,6 +16,11 @@ python3 experiments/offloading-ab/report.py
 
 ```sh
 python3 experiments/offloading-ab/build.py build/offloading-ab
+```
+
+对端程序需要在原流量机上使用历史工具包构建。先按[流量机构建说明](../../docs/peer.md)准备源码和工具，在流量机的 SKIO 根目录执行下列命令。开发机默认使用本机编译器，本次本机构建的 ELF 指纹与历史值不同。原流量机归档的复核程序与实测程序逐字节一致，72 次测试均使用同一指纹。
+
+```sh
 ./build.sh offloading peer --verify --out build/offloading-peer
 ```
 
